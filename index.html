@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102b27" />
+  <title>Universal Thermal Printer</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">TP</div><div><strong>Thermal Printer</strong><small>Universal receipt printing demo</small></div></div>
+      <div class="connection"><span id="statusDot" class="dot"></span><span id="connectionText">No printer connected</span><button id="printerSettings" class="btn btn-light">Printer settings</button></div>
+    </header>
+    <main class="layout demo-layout">
+      <section class="panel receipt-panel">
+        <div class="section-heading"><div><span class="eyebrow">SAMPLE PRINT</span><h1>Dummy receipt</h1><p class="subheading">A sample receipt is ready. Connect a printer and print it.</p></div><span class="sale-icon">▤</span></div>
+        <div class="receipt-wrap"><div id="receiptPreview" class="receipt"></div></div>
+        <div class="print-actions"><button id="printReceipt" class="btn btn-primary print-btn">▣ &nbsp; Print receipt</button></div>
+        <p class="hint">This is a demo only. No form submission, saving, order creation or sales data storage.</p>
+      </section>
+      <aside class="side-column">
+        <section class="panel printer-panel">
+          <div class="section-heading compact"><div><span class="eyebrow">DEVICE</span><h2>Printer connection</h2></div><span class="printer-icon">⌁</span></div>
+          <div class="printer-card"><div class="printer-graphic">▤</div><div><strong id="printerName">No printer selected</strong><small id="printerDetail">Choose a connection method below</small></div></div>
+          <div class="connect-options">
+            <button id="bleConnect" class="option-btn"><span>ᛒ</span><div><b>Bluetooth BLE</b><small>Browser-supported BLE printers</small></div><i>›</i></button>
+            <button id="classicConnect" class="option-btn"><span>ᛒ</span><div><b>Bluetooth Classic / SPP</b><small>Android bridge or Windows COM port</small></div><i>›</i></button>
+            <button id="usbConnect" class="option-btn"><span>▣</span><div><b>USB / Serial</b><small>Web Serial or desktop serial port</small></div><i>›</i></button>
+            <button id="networkConnect" class="option-btn"><span>⌁</span><div><b>Network printer</b><small>Windows desktop bridge</small></div><i>›</i></button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="printerDialog" class="dialog"><form method="dialog"><div class="dialog-head"><div><span class="eyebrow">CONFIGURATION</span><h2>Printer settings</h2></div><button class="close-btn" value="cancel">×</button></div><p class="dialog-copy">Select the connection supported by your printer. ESC/POS-compatible printers share common receipt commands, but Bluetooth profiles and paper widths vary by model.</p><label>Windows COM port (SPP / USB serial)<input id="comPort" placeholder="e.g. COM5" /></label><label>Network host<input id="networkHost" placeholder="e.g. 192.168.1.100" /></label><label>Network port<input id="networkPort" type="number" value="9100" /></label><div class="dialog-actions"><button id="disconnectBtn" type="button" class="btn btn-secondary">Disconnect</button><button class="btn btn-primary" value="ok">Done</button></div></form></dialog>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
