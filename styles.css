@@ -45,3 +45,10 @@ body{background:#f3f6f4;min-height:100vh}
 .receipt-header{width:100%;padding:0 0 12px;display:flex;flex-direction:column;align-items:center;gap:9px}
 .receipt-header-image{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
 .receipt-subtitle{margin-top:0}
+
+
+/* 4-inch thermal-paper preview (print transport is sized separately in app.js). */
+.receipt-wrap{width:100%;overflow-x:auto}
+.receipt{width:min(100%,384px);max-width:384px;box-sizing:border-box;padding:22px 18px}
+.receipt-header-image{width:100%;max-width:100%;height:auto;object-fit:contain}
+@media(max-width:600px){.receipt{width:100%;max-width:384px;padding:18px 14px}}

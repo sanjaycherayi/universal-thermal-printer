@@ -57,10 +57,10 @@ async function buildReceipt(data, {columns=48, paperWidth=80, cut=true}={}) {
   bytes(0x1b,0x61,1)
  ];
  // Print the uploaded header as a real ESC/POS raster image, not raw image bytes.
- out.push(await createHeaderBitImage('assets/receipt-header.webp', paperWidth >= 80 ? 576 : 384));
+ out.push(await createHeaderBitImage('assets/receipt-header.webp', paperWidth >= 100 ? 800 : 384));
  out.push(bytes(0x1b,0x61,1), bytes(0x1b,0x45,1), line('CASH RECEIPT'),
   bytes(0x1b,0x45,0), line(rule));
- const pair=(a,b)=>{ const left=String(a),right=String(b); const gap=Math.max(1,w-left.length-right.length); out.push(line(left+' '.repeat(gap)+right)); };
+ const pair=(a,b)=>{ const left=String(a),right=String(b); const available=Math.max(8,w-left.length-1); const valueLines=wrap(right,available); const first=valueLines.shift()||''; const gap=Math.max(1,w-left.length-first.length); out.push(line(left+' '.repeat(gap)+first)); for(const part of valueLines) out.push(line(' '.repeat(Math.min(left.length+1,w-1))+part)); };
  pair('Order No.',data.orderNo); pair('Date',data.date); out.push(line(rule));
  pair('Amount',money(data.amount)); pair('Disc / Rebate',money(data.discount)); pair('Total',money(data.total)); pair('VAT Amount',money(data.vat)); pair('Net Amount',money(data.netAmount)); pair('Return Amount',money(data.returnAmount)); pair('Pay Mode',data.payMode); out.push(line(rule),bytes(0x1b,0x45,1)); pair('NET TOTAL',money(data.netTotal)); out.push(bytes(0x1b,0x45,0),line(rule));
  if(data.notes){out.push(line('Notes:'));for(const s of wrap(data.notes,w))out.push(line(s));}
@@ -199,7 +199,7 @@ function toast(message) {
 
 // Internal defaults; paper width and character columns are intentionally hidden from users.
 // Adjust these defaults or add printer-specific profiles when validating new models.
-const printOptions = () => ({ columns: 48, paperWidth: 80 });
+const printOptions = () => ({ columns: 64, paperWidth: 104 });
 
 function renderPreview() {
   const money = value => Number(value || 0).toFixed(2);
