@@ -40,3 +40,8 @@ body{background:#f3f6f4;min-height:100vh}
 .print-btn{min-width:240px;min-height:48px;border-radius:12px;font-size:13px;box-shadow:0 5px 12px rgba(20,116,92,.16)}
 .hint{margin-top:16px}
 @media(max-width:600px){.demo-layout{padding:18px 12px 36px}.receipt-panel{padding:22px 16px 20px;border-radius:17px}.section-heading h1{font-size:23px}.receipt-wrap{padding:16px 10px}.receipt{padding:22px 18px;font-size:11px}.receipt-brand{font-size:16px}.print-btn{width:100%}}
+
+/* Uploaded branded receipt header */
+.receipt-header{width:100%;padding:0 0 12px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.receipt-header-image{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.receipt-subtitle{margin-top:0}

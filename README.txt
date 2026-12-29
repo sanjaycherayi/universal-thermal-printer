@@ -17,3 +17,9 @@ Note:
 Web Serial requires a secure context (localhost or HTTPS) and a Chromium-based desktop browser.
 The printer connection uses 9600 baud, 8 data bits, no parity and 1 stop bit by default.
 If the printer uses a different serial configuration, update the open() options in app.js.
+
+Receipt header image:
+- assets/receipt-header.webp is displayed in the preview and printed at the top.
+- The image is converted in-browser to a monochrome ESC/POS raster image before sending.
+- The default print width is 576 pixels for 80mm paper and 384 pixels for 58mm paper.
+- Some printer models use different raster-image support; verify ESC/POS compatibility.
