@@ -7,12 +7,14 @@ const money = n => Number(n || 0).toFixed(3);
 function wrap(text, width){ const words=String(text).split(/\s+/); const lines=[]; let current=''; for(const word of words){ if((current+' '+word).trim().length>width && current){lines.push(current);current=word;}else current=(current+' '+word).trim(); } if(current)lines.push(current); return lines; }
 function center(s,w){s=String(s);return ' '.repeat(Math.max(0,Math.floor((w-s.length)/2)))+s;}
 
-// Convert the receipt header image to an ESC/POS monochrome raster image.
-// Width is kept within the printable area; the source aspect ratio is preserved.
-async function createHeaderRaster(imageUrl, targetWidth = 576) {
+// Convert the receipt header into ESC/POS ESC * 24-dot bit-image commands.
+// This legacy bit-image mode is supported by a wider range of receipt printers
+// than GS v 0 raster mode. Each band contains up to 24 vertical pixels.
+async function createHeaderBitImage(imageUrl, targetWidth = 576) {
  const image = new Image();
  image.src = imageUrl;
  await new Promise((resolve, reject) => {
+  if (image.complete && image.naturalWidth) return resolve();
   image.onload = resolve;
   image.onerror = () => reject(new Error('Could not load the receipt header image.'));
  });
@@ -26,27 +28,36 @@ async function createHeaderRaster(imageUrl, targetWidth = 576) {
  ctx.fillRect(0, 0, width, height);
  ctx.drawImage(image, 0, 0, width, height);
  const pixels = ctx.getImageData(0, 0, width, height).data;
- const widthBytes = Math.ceil(width / 8);
- const raster = new Uint8Array(widthBytes * height);
- for (let y = 0; y < height; y++) {
-  for (let x = 0; x < width; x++) {
-   const i = (y * width + x) * 4;
-   const gray = Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
-   if (gray < 185) raster[y * widthBytes + (x >> 3)] |= (0x80 >> (x & 7));
-  }
- }
- const xL = widthBytes & 0xff, xH = (widthBytes >> 8) & 0xff;
- const yL = height & 0xff, yH = (height >> 8) & 0xff;
- return concat(bytes(0x1d, 0x76, 0x30, 0x00, xL, xH, yL, yH), raster, bytes(0x0a, 0x0a));
-}
+ const chunks = [bytes(0x1b, 0x33, 24)]; // Set line spacing for 24-dot bands.
 
+ for (let top = 0; top < height; top += 24) {
+  // ESC * mode 33 = 24-dot, double-density bit image.
+  chunks.push(bytes(0x1b, 0x2a, 33, width & 0xff, (width >> 8) & 0xff));
+  const band = new Uint8Array(width * 3);
+  for (let x = 0; x < width; x++) {
+   for (let dy = 0; dy < 24; dy++) {
+    const y = top + dy;
+    if (y >= height) continue;
+    const i = (y * width + x) * 4;
+    const gray = Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
+    if (gray < 175) {
+     band[x * 3 + Math.floor(dy / 8)] |= (0x80 >> (dy % 8));
+    }
+   }
+  }
+  chunks.push(band, bytes(0x0a));
+ }
+ chunks.push(bytes(0x1b, 0x32)); // Restore default line spacing.
+ chunks.push(bytes(0x0a, 0x0a));
+ return concat(...chunks);
+}
 async function buildReceipt(data, {columns=48, paperWidth=80, cut=true}={}) {
  const w=Number(columns)||48, rule='-'.repeat(w), out=[
   bytes(0x1b,0x40),
   bytes(0x1b,0x61,1)
  ];
  // Print the uploaded header as a real ESC/POS raster image, not raw image bytes.
- out.push(await createHeaderRaster('assets/receipt-header.webp', paperWidth >= 80 ? 576 : 384));
+ out.push(await createHeaderBitImage('assets/receipt-header.webp', paperWidth >= 80 ? 576 : 384));
  out.push(bytes(0x1b,0x61,1), bytes(0x1b,0x45,1), line('CASH RECEIPT'),
   bytes(0x1b,0x45,0), line(rule));
  const pair=(a,b)=>{ const left=String(a),right=String(b); const gap=Math.max(1,w-left.length-right.length); out.push(line(left+' '.repeat(gap)+right)); };

@@ -23,3 +23,7 @@ Receipt header image:
 - The image is converted in-browser to a monochrome ESC/POS raster image before sending.
 - The default print width is 576 pixels for 80mm paper and 384 pixels for 58mm paper.
 - Some printer models use different raster-image support; verify ESC/POS compatibility.
+
+Image-printing compatibility update:
+- Receipt header now uses ESC/POS ESC * 24-dot double-density bit-image mode instead of GS v 0 raster mode.
+- This is often supported by older ESC/POS printers. Compatibility still depends on the printer model/firmware.
