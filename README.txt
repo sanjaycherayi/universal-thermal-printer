@@ -27,3 +27,9 @@ Receipt header image:
 Image-printing compatibility update:
 - Receipt header now uses ESC/POS ESC * 24-dot double-density bit-image mode instead of GS v 0 raster mode.
 - This is often supported by older ESC/POS printers. Compatibility still depends on the printer model/firmware.
+
+4-inch printer profile:
+- Default paper profile is now 4 inches (101.6mm).
+- Header image is rasterized to 832 dots wide for common 203-DPI 4-inch printers.
+- Receipt text uses 64 columns as a starting point for the wider paper.
+- Actual printable dot width and character columns vary by printer model; adjust imageWidthDots and columns if your model specifies a different print width.

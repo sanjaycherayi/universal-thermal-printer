@@ -57,7 +57,7 @@ async function buildReceipt(data, {columns=48, paperWidth=80, cut=true}={}) {
   bytes(0x1b,0x61,1)
  ];
  // Print the uploaded header as a real ESC/POS raster image, not raw image bytes.
- out.push(await createHeaderBitImage('assets/receipt-header.webp', paperWidth >= 80 ? 576 : 384));
+ // Printable dot width for common 203-DPI thermal printers: 58mm=384, 80mm=576, 4in=832.\n const imageWidthDots = paperWidth >= 100 ? 832 : paperWidth >= 80 ? 576 : 384;\n out.push(await createHeaderBitImage('assets/receipt-header.webp', imageWidthDots));
  out.push(bytes(0x1b,0x61,1), bytes(0x1b,0x45,1), line('CASH RECEIPT'),
   bytes(0x1b,0x45,0), line(rule));
  const pair=(a,b)=>{ const left=String(a),right=String(b); const gap=Math.max(1,w-left.length-right.length); out.push(line(left+' '.repeat(gap)+right)); };
@@ -199,7 +199,7 @@ function toast(message) {
 
 // Internal defaults; paper width and character columns are intentionally hidden from users.
 // Adjust these defaults or add printer-specific profiles when validating new models.
-const printOptions = () => ({ columns: 48, paperWidth: 80 });
+// 4-inch (approximately 101.6mm) paper; 832 printable dots at 203 DPI.\nconst printOptions = () => ({ columns: 64, paperWidth: 101.6 });
 
 function renderPreview() {
   const money = value => Number(value || 0).toFixed(2);
